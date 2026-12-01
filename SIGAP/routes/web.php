@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WilayahKarhutlaController;
 use App\Http\Controllers\LaporanKarhutlaController;
+use App\Http\Controllers\TindakLanjutLaporanController;
 use App\Models\LaporanKarhutla;
 use App\Models\WilayahKarhutla;
 use Illuminate\Support\Facades\Route;
@@ -108,6 +109,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/laporan/{id}/setujui', [LaporanKarhutlaController::class, 'setujui'])->whereNumber('id')->name('laporan.setujui');
     Route::post('/laporan/{id}/tolak', [LaporanKarhutlaController::class, 'tolak'])->whereNumber('id')->name('laporan.tolak');
     Route::put('/laporan/{id}/perbarui-alasan', [LaporanKarhutlaController::class, 'perbaruiAlasan'])->whereNumber('id')->name('laporan.perbaruiAlasan');
+    Route::post('/laporan/{id}/tindak-lanjut', [TindakLanjutLaporanController::class, 'store'])->whereNumber('id')->name('laporan.tindakLanjut.store');
+    Route::put('/laporan/{id}/tindak-lanjut/{tindakLanjutId}', [TindakLanjutLaporanController::class, 'update'])->whereNumber(['id', 'tindakLanjutId'])->name('laporan.tindakLanjut.update');
 
     // Endpoint API untuk mengambil daftar dan detail laporan serta persetujuan
     Route::prefix('api')->group(function () {

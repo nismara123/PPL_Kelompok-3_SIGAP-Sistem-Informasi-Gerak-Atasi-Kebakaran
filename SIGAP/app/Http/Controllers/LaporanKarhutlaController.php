@@ -141,7 +141,7 @@ class LaporanKarhutlaController extends Controller
 
     // PBI-010: Menampilkan rincian detail satu laporan (Acceptance Criteria 2)
 public function show(Request $request, int $id)    {
-        $laporan = LaporanKarhutla::findOrFail($id);
+        $laporan = LaporanKarhutla::with('tindakLanjut.petugas')->findOrFail($id);
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
@@ -165,7 +165,7 @@ public function setujui(Request $request, int $id)    {
             abort(403, 'Akses ditolak. Tombol ini hanya dapat digunakan oleh Petugas BPBD Pusdalops.');
         }
 
-        $laporan = LaporanKarhutla::findOrFail($id);
+        $laporan = LaporanKarhutla::with('tindakLanjut.petugas')->findOrFail($id);
         $namaPetugas = $user->name;
 
         // Catat ke riwayat perubahan status (PBI-012)
@@ -242,7 +242,7 @@ public function setujui(Request $request, int $id)    {
         'alasan_penolakan.required' => 'Alasan penolakan tidak boleh kosong.',
     ]);
 
-        $laporan = LaporanKarhutla::findOrFail($id);
+        $laporan = LaporanKarhutla::with('tindakLanjut.petugas')->findOrFail($id);
         $namaPetugas = $user->name;
         $alasanBaru = trim($request->alasan_penolakan);
 

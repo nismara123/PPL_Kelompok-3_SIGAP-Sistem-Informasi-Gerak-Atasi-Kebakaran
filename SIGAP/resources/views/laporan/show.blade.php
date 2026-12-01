@@ -398,6 +398,163 @@
         </div>
     @endif
 
+    {{-- Catatan Tindak Lanjut Laporan (BPBD Pusdalops) --}}
+    <div class="card border-0 shadow-sm mt-4 mb-4" id="catatan-tindak-lanjut">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold text-dark">
+                <i class="bi bi-journal-text me-2 text-primary"></i>Catatan Tindak Lanjut
+            </h5>
+        </div>
+        <div class="card-body">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+            @if(auth()->check() && auth()->user()->role === 'pusdalops')
+                <form action="{{ route('laporan.tindakLanjut.store', $laporan->id) }}" method="POST" class="mb-4">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="catatan_tindak_lanjut" class="form-label fw-semibold text-dark">
+                            Tambah Catatan Tindak Lanjut <span class="text-danger">*</span>
+                        </label>
+                        <textarea
+                            name="catatan"
+                            id="catatan_tindak_lanjut"
+                            rows="3"
+                            class="form-control @error('catatan') is-invalid @enderror"
+                            placeholder="Tuliskan tindakan tindak lanjut yang telah dilakukan terhadap laporan ini..."
+                            required
+                        >{{ old('catatan') }}</textarea>
+                        @error('catatan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4">
+                        <i class="bi bi-save me-1"></i> Simpan Catatan Tindak Lanjut
+                    </button>
+                </form>
+            @endif
+
+            @if($laporan->tindakLanjut->isEmpty())
+                <p class="text-muted mb-0">Belum ada catatan tindak lanjut untuk laporan ini.</p>
+            @else
+                <div class="list-group list-group-flush">
+                    @foreach($laporan->tindakLanjut as $tindakLanjut)
+                        <div class="list-group-item px-0 py-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold text-dark">
+                                    {{ $tindakLanjut->petugas->name ?? 'Petugas BPBD Pusdalops' }}
+                                </span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <small class="text-muted">
+                                        {{ $tindakLanjut->created_at?->format('d M Y, H:i') }}
+                                        @if($tindakLanjut->updated_at && $tindakLanjut->updated_at->ne($tindakLanjut->created_at))
+                                            (diperbarui {{ $tindakLanjut->updated_at->format('d M Y, H:i') }})
+                                        @endif
+                                    </small>
+                                    @if(auth()->check() && auth()->user()->role === 'pusdalops')
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#detailTindakLanjut{{ $tindakLanjut->id }}"
+                                        >
+                                            <i class="bi bi-eye me-1"></i>Detail
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-primary"
+                                            onclick="toggleEditTindakLanjut({{ $tindakLanjut->id }})"
+                                        >
+                                            <i class="bi bi-pencil-square me-1"></i>Edit
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+                            <p class="mb-0 text-secondary" style="white-space: pre-line;">{{ $tindakLanjut->catatan }}</p>
+
+                            @if(auth()->check() && auth()->user()->role === 'pusdalops')
+                                <div class="mt-3 d-none" id="editTindakLanjut{{ $tindakLanjut->id }}">
+                                    <form action="{{ route('laporan.tindakLanjut.update', [$laporan->id, $tindakLanjut->id]) }}" method="POST" class="p-3 bg-light rounded border">
+                                        @csrf
+                                        @method('PUT')
+                                        <div class="mb-2">
+                                            <label for="edit_catatan_{{ $tindakLanjut->id }}" class="form-label fw-semibold text-dark">
+                                                Perbarui Catatan Tindak Lanjut <span class="text-danger">*</span>
+                                            </label>
+                                            <textarea
+                                                name="catatan"
+                                                id="edit_catatan_{{ $tindakLanjut->id }}"
+                                                rows="3"
+                                                class="form-control"
+                                                required
+                                            >{{ $tindakLanjut->catatan }}</textarea>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-sm btn-primary fw-semibold">
+                                                <i class="bi bi-check-lg me-1"></i>Simpan Perubahan
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-secondary"
+                                                onclick="toggleEditTindakLanjut({{ $tindakLanjut->id }})"
+                                            >
+                                                Batal
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            @endif
+
+                            {{-- Modal Detail Lengkap Catatan Tindak Lanjut --}}
+                            <div class="modal fade" id="detailTindakLanjut{{ $tindakLanjut->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title fw-bold">
+                                                <i class="bi bi-journal-text me-2"></i>Detail Catatan Tindak Lanjut
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block">Laporan Terkait</small>
+                                                <span class="fw-semibold text-dark">{{ $laporan->kode_laporan }} — {{ $laporan->lokasi }}</span>
+                                            </div>
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block">Dicatat Oleh</small>
+                                                <span class="fw-semibold text-dark">{{ $tindakLanjut->petugas->name ?? 'Petugas BPBD Pusdalops' }}</span>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block">Waktu Dicatat</small>
+                                                    <span class="text-dark">{{ $tindakLanjut->created_at?->format('d M Y, H:i') }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted d-block">Terakhir Diperbarui</small>
+                                                    <span class="text-dark">{{ $tindakLanjut->updated_at?->format('d M Y, H:i') }}</span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <small class="text-muted d-block mb-1">Isi Catatan Tindak Lanjut</small>
+                                                <div class="p-3 bg-light rounded border text-dark" style="white-space: pre-line;">{{ $tindakLanjut->catatan }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer bg-light">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+
 </div>
 
 @if(auth()->check() && auth()->user()->role === 'pusdalops')
@@ -493,6 +650,12 @@ function tutupModalEdit() {
     if (el) {
         el.style.display = 'none';
         el.classList.remove('show');
+    }
+}
+function toggleEditTindakLanjut(id) {
+    const el = document.getElementById('editTindakLanjut' + id);
+    if (el) {
+        el.classList.toggle('d-none');
     }
 }
 </script>

@@ -64,4 +64,9 @@ class LaporanKarhutla extends Model
             default => 'bg-secondary text-white',
         };
     }
+
+    public function tindakLanjut()
+    {
+        return $this->hasMany(TindakLanjutLaporan::class, 'laporan_karhutla_id')->latest();
+    }
 }
