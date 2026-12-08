@@ -21,7 +21,7 @@ class LaporanKarhutlaController extends Controller
             'lokasi' => 'required|string|max:255',
             'waktu_kejadian' => 'required|date',
             'deskripsi' => 'required|string',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         // Membuat kode laporan unik
@@ -101,21 +101,9 @@ class LaporanKarhutlaController extends Controller
             });
         }
 
-        // Mode halaman: 'verifikasi' (Verifikasi Laporan) atau default (Daftar Laporan)
-        $mode = $request->query('mode') === 'verifikasi' ? 'verifikasi' : 'daftar';
-
-        // Fitur filter status (pada mode verifikasi default-nya "Menunggu")
-        $statusFilter = $request->input('status');
-        if ($mode === 'verifikasi' && !$request->has('status')) {
-            $statusFilter = 'Menunggu';
-        }
-
-        if (!empty($statusFilter) && $statusFilter !== 'semua') {
-            if (in_array($statusFilter, ['Terverifikasi', 'Disetujui'])) {
-                $query->whereIn('status', ['Terverifikasi', 'Disetujui']);
-            } else {
-                $query->where('status', $statusFilter);
-            }
+        // Fitur filter status
+        if ($request->filled('status') && $request->status !== 'semua') {
+            $query->where('status', $request->status);
         }
 
         $laporans = $query->latest()->paginate(10)->withQueryString();
@@ -123,8 +111,8 @@ class LaporanKarhutlaController extends Controller
         $ringkasan = [
             'total' => LaporanKarhutla::count(),
             'menunggu' => LaporanKarhutla::where('status', 'Menunggu')->count(),
-            'disetujui' => LaporanKarhutla::whereIn('status', ['Terverifikasi', 'Disetujui'])->count(),
-            'ditolak' => LaporanKarhutla::where('status', 'Ditolak')->count(),
+            'terverifikasi' => LaporanKarhutla::where('status', 'Terverifikasi')->count(),
+            'tidak_terverifikasi' => LaporanKarhutla::where('status', 'Tidak Terverifikasi')->count(),
         ];
 
         if ($request->wantsJson() || $request->is('api/*')) {
@@ -136,12 +124,13 @@ class LaporanKarhutlaController extends Controller
             ]);
         }
 
-        return view('laporan.index', compact('laporans', 'ringkasan', 'mode', 'statusFilter'));
+        return view('laporan.index', compact('laporans', 'ringkasan'));
     }
 
     // PBI-010: Menampilkan rincian detail satu laporan (Acceptance Criteria 2)
-public function show(Request $request, int $id)    {
-        $laporan = LaporanKarhutla::with('tindakLanjut.petugas')->findOrFail($id);
+    public function show(Request $request, $id)
+    {
+        $laporan = LaporanKarhutla::findOrFail($id);
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
@@ -152,27 +141,26 @@ public function show(Request $request, int $id)    {
         }
 
         // Pengecekan peran: Hanya Petugas BPBD Pusdalops yang dapat melihat dan menggunakan tombol verifikasi (AC 4)
-        $user = $request->user();
-        $bisaVerifikasi = $user !== null && $user->role === 'pusdalops';
+        $bisaVerifikasi = auth()->check() && auth()->user()->role === 'pusdalops';
 
         return view('laporan.show', compact('laporan', 'bisaVerifikasi'));
     }
 
     // PBI-010 & PBI-011: Menyetujui / Memverifikasi laporan
-public function setujui(Request $request, int $id)    {
-        $user = $request->user();
-        if (!$user || $user->role !== 'pusdalops') {
+    public function setujui(Request $request, $id)
+    {
+        if (!auth()->check() || auth()->user()->role !== 'pusdalops') {
             abort(403, 'Akses ditolak. Tombol ini hanya dapat digunakan oleh Petugas BPBD Pusdalops.');
         }
 
-        $laporan = LaporanKarhutla::with('tindakLanjut.petugas')->findOrFail($id);
-        $namaPetugas = $user->name;
+        $laporan = LaporanKarhutla::findOrFail($id);
+        $namaPetugas = auth()->user()->name;
 
         // Catat ke riwayat perubahan status (PBI-012)
         $riwayat = $laporan->riwayat_status ?? [];
         $riwayat[] = [
             'status_sebelumnya' => $laporan->status,
-            'status_baru' => 'Disetujui',
+            'status_baru' => 'Terverifikasi',
             'diubah_oleh' => $namaPetugas,
             'alasan_penolakan' => null,
             'waktu' => now()->format('d-m-Y H:i') . ' WIB',
@@ -180,7 +168,7 @@ public function setujui(Request $request, int $id)    {
         ];
 
         $laporan->update([
-            'status' => 'Disetujui',
+            'status' => 'Terverifikasi',
             'riwayat_status' => $riwayat,
             'diubah_oleh' => $namaPetugas,
             'diubah_pada' => now(),
@@ -191,24 +179,29 @@ public function setujui(Request $request, int $id)    {
     }
 
     // PBI-011 & PBI-012: Menolak laporan DENGAN Alasan Penolakan Wajib
-   public function tolak(Request $request, int $id)
-{
-    $user = $request->user();
+    public function tolak(Request $request, $id)
+    {
+        if (!auth()->check() || auth()->user()->role !== 'pusdalops') {
+            abort(403, 'Akses ditolak. Tombol ini hanya dapat digunakan oleh Petugas BPBD Pusdalops.');
+        }
 
-    if (!$user || $user->role !== 'pusdalops') {
-        abort(403, 'Akses ditolak. Tombol ini hanya dapat digunakan oleh Petugas BPBD Pusdalops.');
-    }
+        // VALIDASI: Alasan penolakan wajib diisi (tidak boleh kosong)
+        $request->validate([
+            'alasan_penolakan' => 'required|string|min:5|max:1000',
+        ], [
+            'alasan_penolakan.required' => 'Alasan penolakan wajib diisi sebelum menyimpan keputusan penolakan.',
+            'alasan_penolakan.min' => 'Alasan penolakan minimal 5 karakter.',
+        ]);
 
-    $laporan = LaporanKarhutla::findOrFail($id);
-    $namaPetugas = $user->name;
-    $alasan = trim($request->input('alasan_penolakan') ?? 'Laporan ditolak oleh Petugas Pusdalops.');
+        $laporan = LaporanKarhutla::findOrFail($id);
+        $namaPetugas = auth()->user()->name;
+        $alasan = trim($request->alasan_penolakan);
 
-    // Lanjutkan kode riwayat status yang sudah ada
         // Catat ke riwayat perubahan status (PBI-012)
         $riwayat = $laporan->riwayat_status ?? [];
         $riwayat[] = [
             'status_sebelumnya' => $laporan->status,
-            'status_baru' => 'Ditolak',
+            'status_baru' => 'Tidak Terverifikasi',
             'diubah_oleh' => $namaPetugas,
             'alasan_penolakan' => $alasan,
             'waktu' => now()->format('d-m-Y H:i') . ' WIB',
@@ -216,7 +209,7 @@ public function setujui(Request $request, int $id)    {
         ];
 
         $laporan->update([
-            'status' => 'Ditolak',
+            'status' => 'Tidak Terverifikasi',
             'alasan_penolakan' => $alasan,
             'riwayat_status' => $riwayat,
             'diubah_oleh' => $namaPetugas,
@@ -224,32 +217,30 @@ public function setujui(Request $request, int $id)    {
         ]);
 
         return redirect()->route('laporan.show', $laporan->id)
-            ->with('success', 'Laporan berhasil ditolak dan alasan penolakan telah disimpan.');
+            ->with('success', 'Laporan berhasil ditandai Tidak Terverifikasi dan alasan penolakan telah disimpan.');
     }
 
     // PBI-012: Edit/Perbarui Alasan Penolakan
-   public function perbaruiAlasan(Request $request, int $id)
-{
-    $user = $request->user();
+    public function perbaruiAlasan(Request $request, $id)
+    {
+        if (!auth()->check() || auth()->user()->role !== 'pusdalops') {
+            abort(403, 'Akses ditolak.');
+        }
 
-    if (!$user || $user->role !== 'pusdalops') {
-        abort(403, 'Akses ditolak.');
-    }
+        $request->validate([
+            'alasan_penolakan' => 'required|string|min:5|max:1000',
+        ], [
+            'alasan_penolakan.required' => 'Alasan penolakan tidak boleh kosong.',
+        ]);
 
-    $request->validate([
-        'alasan_penolakan' => 'required|string|min:5|max:1000',
-    ], [
-        'alasan_penolakan.required' => 'Alasan penolakan tidak boleh kosong.',
-    ]);
-
-        $laporan = LaporanKarhutla::with('tindakLanjut.petugas')->findOrFail($id);
-        $namaPetugas = $user->name;
+        $laporan = LaporanKarhutla::findOrFail($id);
+        $namaPetugas = auth()->user()->name;
         $alasanBaru = trim($request->alasan_penolakan);
 
         $riwayat = $laporan->riwayat_status ?? [];
         $riwayat[] = [
-            'status_sebelumnya' => 'Ditolak',
-            'status_baru' => 'Ditolak (Pembaruan Alasan)',
+            'status_sebelumnya' => 'Tidak Terverifikasi',
+            'status_baru' => 'Tidak Terverifikasi (Pembaruan Alasan)',
             'diubah_oleh' => $namaPetugas,
             'alasan_penolakan' => $alasanBaru,
             'waktu' => now()->format('d-m-Y H:i') . ' WIB',
@@ -273,7 +264,8 @@ public function setujui(Request $request, int $id)    {
     }
 
     // API: Mengambil detail laporan format JSON
-public function apiShow(Request $request, int $id)    {
+    public function apiShow(Request $request, $id)
+    {
         return $this->show($request, $id);
     }
 }

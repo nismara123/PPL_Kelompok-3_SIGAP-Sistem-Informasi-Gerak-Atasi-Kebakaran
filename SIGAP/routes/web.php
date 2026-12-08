@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WilayahKarhutlaController;
 use App\Http\Controllers\LaporanKarhutlaController;
+use App\Http\Controllers\StatusPenangananController;
 use App\Http\Controllers\TindakLanjutLaporanController;
 use App\Models\LaporanKarhutla;
 use App\Models\WilayahKarhutla;
@@ -111,6 +112,10 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/laporan/{id}/perbarui-alasan', [LaporanKarhutlaController::class, 'perbaruiAlasan'])->whereNumber('id')->name('laporan.perbaruiAlasan');
     Route::post('/laporan/{id}/tindak-lanjut', [TindakLanjutLaporanController::class, 'store'])->whereNumber('id')->name('laporan.tindakLanjut.store');
     Route::put('/laporan/{id}/tindak-lanjut/{tindakLanjutId}', [TindakLanjutLaporanController::class, 'update'])->whereNumber(['id', 'tindakLanjutId'])->name('laporan.tindakLanjut.update');
+
+    // FSI-08 (PBI-022 & PBI-023): Pemantauan Status Penanganan
+    Route::get('/update-status-penanganan', [StatusPenangananController::class, 'index'])->name('status-penanganan.index');
+    Route::post('/update-status-penanganan/{id}/simpan', [StatusPenangananController::class, 'perbarui'])->whereNumber('id')->name('status-penanganan.perbarui');
 
     // Endpoint API untuk mengambil daftar dan detail laporan serta persetujuan
     Route::prefix('api')->group(function () {

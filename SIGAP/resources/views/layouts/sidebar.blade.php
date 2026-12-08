@@ -64,6 +64,8 @@
         'damkar' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('damkar.dashboard'), 'active' => request()->routeIs('damkar.dashboard')],
             ['label' => 'Koordinasi Damkar', 'icon' => $iconDamkar, 'href' => route('koordinasi-damkar.index'), 'active' => request()->routeIs('koordinasi-damkar.*')],
+            ['label' => 'Update Status Penanganan', 'icon' => $iconUpdate, 'href' => route('status-penanganan.index'), 'active' => request()->routeIs('status-penanganan.*')],
+
         ],
         'rr' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('rr.dashboard'), 'active' => request()->routeIs('rr.dashboard')],
@@ -81,7 +83,6 @@
         ],
         'damkar' => [
             ['label' => 'Tugas Penanganan', 'icon' => $iconTugas],
-            ['label' => 'Update Status Penanganan', 'icon' => $iconUpdate],
             ['label' => 'Hasil Penanganan', 'icon' => $iconHasil],
         ],
         'rr' => [

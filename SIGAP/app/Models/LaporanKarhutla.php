@@ -37,6 +37,17 @@ class LaporanKarhutla extends Model
         'riwayat_penilaian' => 'array',
     ];
 
+    // Daftar status yang diperbolehkan
+    const STATUS_MENUNGGU = 'Menunggu';
+    const STATUS_TERVERIFIKASI = 'Terverifikasi';
+    const STATUS_TIDAK_TERVERIFIKASI = 'Tidak Terverifikasi';
+
+    public static $daftarStatus = [
+        self::STATUS_MENUNGGU => 'Menunggu Verifikasi',
+        self::STATUS_TERVERIFIKASI => 'Terverifikasi',
+        self::STATUS_TIDAK_TERVERIFIKASI => 'Tidak Terverifikasi',
+    ];
+
     /**
      * Helper untuk menentukan badge warna tingkat risiko
      */

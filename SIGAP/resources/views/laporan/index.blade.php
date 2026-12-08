@@ -17,15 +17,15 @@
     if ($isVerifikasi) {
         $cards = [
             ['label' => 'MENUNGGU VERIFIKASI', 'val' => $ringkasan['menunggu'], 'sub' => 'Prioritas tindakan petugas', 'bg' => 'bg-amber-50 text-amber-600', 'num' => 'text-amber-600', 'icon' => $iconClock, 'status' => 'Menunggu', 'ring' => 'border-amber-300 ring-1 ring-amber-200'],
-            ['label' => 'TERVERIFIKASI VALID', 'val' => $ringkasan['disetujui'], 'sub' => 'Laporan sah / diteruskan', 'bg' => 'bg-emerald-50 text-emerald-600', 'num' => 'text-emerald-600', 'icon' => $iconCheck, 'status' => 'Terverifikasi', 'ring' => ''],
-            ['label' => 'DITOLAK / TIDAK VALID', 'val' => $ringkasan['ditolak'], 'sub' => 'Laporan berulang / hoax', 'bg' => 'bg-rose-50 text-rose-600', 'num' => 'text-rose-600', 'icon' => $iconX, 'status' => 'Ditolak', 'ring' => ''],
+            ['label' => 'TERVERIFIKASI VALID', 'val' => $ringkasan['terverifikasi'] ?? 0, 'sub' => 'Laporan sah / diteruskan', 'bg' => 'bg-emerald-50 text-emerald-600', 'num' => 'text-emerald-600', 'icon' => $iconCheck, 'status' => 'Terverifikasi', 'ring' => ''],
+            ['label' => 'TIDAK TERVERIFIKASI / TIDAK VALID', 'val' => $ringkasan['tidak_terverifikasi'] ?? 0, 'sub' => 'Laporan berulang / hoax', 'bg' => 'bg-rose-50 text-rose-600', 'num' => 'text-rose-600', 'icon' => $iconX, 'status' => 'Tidak Terverifikasi', 'ring' => ''],
         ];
     } else {
         $cards = [
             ['label' => 'TOTAL LAPORAN', 'val' => $ringkasan['total'], 'bg' => 'bg-blue-50 text-blue-600', 'icon' => $iconFolder],
             ['label' => 'MENUNGGU', 'val' => $ringkasan['menunggu'], 'bg' => 'bg-amber-50 text-amber-600', 'icon' => $iconClock],
-            ['label' => 'DISETUJUI', 'val' => $ringkasan['disetujui'], 'bg' => 'bg-emerald-50 text-emerald-600', 'icon' => $iconCheck],
-            ['label' => 'DITOLAK', 'val' => $ringkasan['ditolak'], 'bg' => 'bg-rose-50 text-rose-600', 'icon' => $iconX],
+            ['label' => 'TERVERIFIKASI', 'val' => $ringkasan['terverifikasi'] ?? 0, 'bg' => 'bg-emerald-50 text-emerald-600', 'icon' => $iconCheck],
+            ['label' => 'TIDAK TERVERIFIKASI', 'val' => $ringkasan['tidak_terverifikasi'] ?? 0, 'bg' => 'bg-rose-50 text-rose-600', 'icon' => $iconX],
         ];
     }
 @endphp
@@ -107,13 +107,13 @@
       @if($isVerifikasi)
         <option value="Menunggu" {{ $selectedStatus === 'Menunggu' ? 'selected' : '' }}>Menunggu Verifikasi</option>
         <option value="Terverifikasi" {{ in_array($selectedStatus, ['Terverifikasi','Disetujui']) ? 'selected' : '' }}>Terverifikasi</option>
-        <option value="Ditolak" {{ $selectedStatus === 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
+        <option value="Tidak Terverifikasi" {{ $selectedStatus === 'Tidak Terverifikasi' ? 'selected' : '' }}>Tidak Terverifikasi</option>
         <option value="semua" {{ $selectedStatus === 'semua' ? 'selected' : '' }}>-- Semua Status --</option>
       @else
         <option value="semua">-- Semua Status --</option>
         <option value="Menunggu" {{ $selectedStatus === 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
-        <option value="Disetujui" {{ in_array($selectedStatus, ['Terverifikasi','Disetujui']) ? 'selected' : '' }}>Disetujui</option>
-        <option value="Ditolak" {{ $selectedStatus === 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
+        <option value="Terverifikasi" {{ in_array($selectedStatus, ['Terverifikasi','Disetujui']) ? 'selected' : '' }}>Terverifikasi</option>
+        <option value="Tidak Terverifikasi" {{ $selectedStatus === 'Tidak Terverifikasi' ? 'selected' : '' }}>Tidak Terverifikasi</option>
       @endif
     </select>
     <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#5b1a10] hover:bg-[#46130b] text-white text-sm font-bold transition">Filter</button>
@@ -184,9 +184,9 @@
 
               <td class="py-4 px-4 whitespace-nowrap">
                 @if($isVerified)
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">✓ {{ $isVerifikasi ? 'Terverifikasi' : 'Disetujui' }}</span>
-                @elseif($item->status === 'Ditolak')
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">✕ Ditolak</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">✓ Terverifikasi</span>
+                @elseif(in_array($item->status, ['Tidak Terverifikasi', 'Ditolak']))
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">✕ Tidak Terverifikasi</span>
                 @else
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">⏳ Menunggu</span>
                 @endif
