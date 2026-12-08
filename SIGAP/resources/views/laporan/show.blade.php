@@ -22,13 +22,13 @@
         </div>
 
         <div>
-            @if($laporan->status === 'Terverifikasi' || $laporan->status === 'Disetujui')
+            @if($laporan->status === 'Terverifikasi')
                 <span class="badge bg-success-subtle text-success border border-success-subtle px-4 py-2 rounded-pill fs-6">
                     <i class="bi bi-check-circle-fill me-1"></i> Terverifikasi
                 </span>
-            @elseif($laporan->status === 'Ditolak')
+            @elseif($laporan->status === 'Tidak Terverifikasi')
                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-4 py-2 rounded-pill fs-6">
-                    <i class="bi bi-x-circle-fill me-1"></i> Ditolak
+                    <i class="bi bi-x-circle-fill me-1"></i> Tidak Terverifikasi
                 </span>
             @else
                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-4 py-2 rounded-pill fs-6">
@@ -87,10 +87,10 @@
                             <tr>
                                 <th class="table-light text-muted">Status Saat Ini</th>
                                 <td>
-                                    @if($laporan->status === 'Terverifikasi' || $laporan->status === 'Disetujui')
+                                    @if($laporan->status === 'Terverifikasi')
                                         <span class="badge bg-success">Terverifikasi</span>
-                                    @elseif($laporan->status === 'Ditolak')
-                                        <span class="badge bg-danger">Ditolak</span>
+                                    @elseif($laporan->status === 'Tidak Terverifikasi')
+                                        <span class="badge bg-danger">Tidak Terverifikasi</span>
                                     @else
                                         <span class="badge bg-warning text-dark">Menunggu Verifikasi</span>
                                     @endif
@@ -126,7 +126,7 @@
                     </table>
 
                     {{-- Kotak Alasan Penolakan Jika Status Ditolak (PBI-011 & PBI-012) --}}
-                    @if($laporan->status === 'Ditolak' && $laporan->alasan_penolakan)
+                    @if($laporan->status === 'Tidak Terverifikasi' && $laporan->alasan_penolakan)
                         <div class="alert alert-danger border-danger-subtle mt-4 p-3 rounded-3 shadow-sm">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
@@ -373,7 +373,7 @@
                             Verifikasi Laporan (Hak Akses Petugas BPBD Pusdalops)
                         </h5>
                         <p class="text-muted mb-0 small">
-                            Tentukan status laporan. Klik <strong>Setujui</strong> untuk verifikasi, atau <strong>Tolak</strong> untuk menolak laporan dengan alasan penolakan.
+                            Tentukan status laporan. Klik <strong>Terverifikasi</strong> untuk verifikasi, atau <strong>Tidak Terverifikasi</strong> untuk menolak laporan dengan alasan penolakan.
                         </p>
                     </div>
 
@@ -381,16 +381,16 @@
                         {{-- Tombol Setujui --}}
                         <form action="{{ route('laporan.setujui', $laporan->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin MENYETUJUI laporan ini?')">
                             @csrf
-                            <button type="submit" class="btn btn-success fw-semibold px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm" {{ in_array($laporan->status, ['Terverifikasi', 'Disetujui']) ? 'disabled' : '' }}>
+                            <button type="submit" class="btn btn-success fw-semibold px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm" {{ in_array($laporan->status, ['Terverifikasi']) ? 'disabled' : '' }}>
                                 <i class="bi bi-check-circle-fill"></i>
-                                <span>Setujui</span>
+                                <span>Terverifikasi</span>
                             </button>
                         </form>
 
                         {{-- Tombol Tolak (Membuka Modal Pop-up Input Alasan) --}}
                         <button type="button" class="btn btn-danger fw-semibold px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTolak" onclick="bukaModalTolak()">
                             <i class="bi bi-x-circle-fill"></i>
-                            <span>Tolak</span>
+                            <span>Tidak Terverifikasi</span>
                         </button>
                     </div>
                 </div>
@@ -595,7 +595,7 @@
 @endif
 
 <!-- Modal Edit Alasan Penolakan (PBI-012 AC 3) -->
-@if($laporan->status === 'Ditolak')
+@if($laporan->status === 'Tidak Terverifikasi')
 <div class="modal fade" id="modalEditAlasan" tabindex="-1" aria-labelledby="modalEditAlasanLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
