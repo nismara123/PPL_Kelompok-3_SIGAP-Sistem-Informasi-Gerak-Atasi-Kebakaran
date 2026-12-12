@@ -61,6 +61,7 @@
             ['label' => 'Penilaian Risiko', 'icon' => $iconRisiko, 'href' => route('penilaian-risiko.index'), 'active' => request()->routeIs('penilaian-risiko.*'), 'badge' => $unassessedCount],
             ['label' => 'Koordinasi Damkar', 'icon' => $iconDamkar, 'href' => route('koordinasi-damkar.index'), 'active' => request()->routeIs('koordinasi-damkar.*')],
             ['label' => 'Hasil Penanganan', 'icon' => $iconHasil, 'href' => route('hasil-penanganan.bpbd.index'), 'active' => request()->routeIs('hasil-penanganan.bpbd.*')],
+            ['label' => 'Rehabilitasi Lahan', 'icon' => $iconRehab, 'href' => route('rehabilitasi.index'), 'active' => request()->routeIs('rehabilitasi.*')],
         ],
         'damkar' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('damkar.dashboard'), 'active' => request()->routeIs('damkar.dashboard')],
@@ -71,6 +72,7 @@
         'rr' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('rr.dashboard'), 'active' => request()->routeIs('rr.dashboard')],
             ['label' => 'Data Kerusakan Lahan', 'icon' => $iconLahan, 'href' => route('kerusakan-lahan.index'), 'active' => request()->routeIs('kerusakan-lahan.*')],
+            ['label' => 'Rehabilitasi Lahan', 'icon' => $iconRehab, 'href' => route('rehabilitasi.index'), 'active' => request()->routeIs('rehabilitasi.*')],
         ],
         default => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route($dashboardRoute), 'active' => request()->routeIs($dashboardRoute)],
@@ -88,7 +90,6 @@
             ['label' => 'Tugas Penanganan', 'icon' => $iconTugas],
         ],
         'rr' => [
-            ['label' => 'Rehabilitasi Lahan', 'icon' => $iconRehab],
             ['label' => 'Peta Persebaran', 'icon' => $iconPeta],
         ],
         default => [],
