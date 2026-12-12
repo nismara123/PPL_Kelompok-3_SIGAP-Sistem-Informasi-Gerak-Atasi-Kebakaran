@@ -8,6 +8,8 @@ use App\Http\Controllers\TindakLanjutLaporanController;
 use App\Models\LaporanKarhutla;
 use App\Models\WilayahKarhutla;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HasilPenangananController;
+use App\Http\Controllers\PenilaianRisikoController;
 
 
 Route::get('/n', function () {
@@ -116,6 +118,32 @@ Route::middleware(['auth'])->group(function () {
     // FSI-08 (PBI-022 & PBI-023): Pemantauan Status Penanganan
     Route::get('/update-status-penanganan', [StatusPenangananController::class, 'index'])->name('status-penanganan.index');
     Route::post('/update-status-penanganan/{id}/simpan', [StatusPenangananController::class, 'perbarui'])->whereNumber('id')->name('status-penanganan.perbarui');
+
+    // FSI-06 (PBI-014): Edit dan Perbarui Penilaian Risiko
+    Route::get('/penilaian-risiko/{id}/edit', [PenilaianRisikoController::class, 'edit'])
+        ->whereNumber('id')
+        ->name('penilaian-risiko.edit');
+
+    Route::put('/penilaian-risiko/{id}', [PenilaianRisikoController::class, 'update'])
+        ->whereNumber('id')
+        ->name('penilaian-risiko.update');
+
+
+    // FSI-09 (PBI-025, PBI-026, PBI-027): Hasil Penanganan Damkar
+    Route::get('/hasil-penanganan', [HasilPenangananController::class, 'index'])
+        ->name('hasil-penanganan.index');
+
+    Route::get('/hasil-penanganan/{koordinasiId}/create', [HasilPenangananController::class, 'create'])
+        ->whereNumber('koordinasiId')
+        ->name('hasil-penanganan.create');
+
+    Route::post('/hasil-penanganan/{koordinasiId}', [HasilPenangananController::class, 'store'])
+        ->whereNumber('koordinasiId')
+        ->name('hasil-penanganan.store');
+    
+    Route::get('/hasil-penanganan-bpbd', [HasilPenangananController::class, 'bpbdIndex'])
+        ->name('hasil-penanganan.bpbd.index');
+
 
     // Endpoint API untuk mengambil daftar dan detail laporan serta persetujuan
     Route::prefix('api')->group(function () {

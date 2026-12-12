@@ -60,12 +60,13 @@
             ['label' => 'Verifikasi Laporan', 'icon' => $iconVerif, 'href' => route('laporan.index', ['mode' => 'verifikasi']), 'active' => $isMenuVerifikasi],
             ['label' => 'Penilaian Risiko', 'icon' => $iconRisiko, 'href' => route('penilaian-risiko.index'), 'active' => request()->routeIs('penilaian-risiko.*'), 'badge' => $unassessedCount],
             ['label' => 'Koordinasi Damkar', 'icon' => $iconDamkar, 'href' => route('koordinasi-damkar.index'), 'active' => request()->routeIs('koordinasi-damkar.*')],
+            ['label' => 'Hasil Penanganan', 'icon' => $iconHasil, 'href' => route('hasil-penanganan.bpbd.index'), 'active' => request()->routeIs('hasil-penanganan.bpbd.*')],
         ],
         'damkar' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('damkar.dashboard'), 'active' => request()->routeIs('damkar.dashboard')],
             ['label' => 'Koordinasi Damkar', 'icon' => $iconDamkar, 'href' => route('koordinasi-damkar.index'), 'active' => request()->routeIs('koordinasi-damkar.*')],
             ['label' => 'Update Status Penanganan', 'icon' => $iconUpdate, 'href' => route('status-penanganan.index'), 'active' => request()->routeIs('status-penanganan.*')],
-
+            ['label' => 'Hasil Penanganan', 'icon' => $iconHasil, 'href' => route('hasil-penanganan.index'), 'active' => request()->routeIs('hasil-penanganan.index', 'hasil-penanganan.create')],
         ],
         'rr' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('rr.dashboard'), 'active' => request()->routeIs('rr.dashboard')],
@@ -82,8 +83,9 @@
             ['label' => 'Peta Persebaran', 'icon' => $iconPeta],
         ],
         'damkar' => [
+
+
             ['label' => 'Tugas Penanganan', 'icon' => $iconTugas],
-            ['label' => 'Hasil Penanganan', 'icon' => $iconHasil],
         ],
         'rr' => [
             ['label' => 'Rehabilitasi Lahan', 'icon' => $iconRehab],
@@ -95,7 +97,8 @@
 
 <aside id="mobileSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
   <div class="overflow-y-auto">
-   
+
+
 <!-- Brand Header -->
 <div class="sidebar-brand-header flex items-center gap-3 px-3 py-4 border-b border-slate-100">
 
@@ -137,9 +140,6 @@
 </div>
 
 
-    
-    
-
     <!-- Active Role Banner -->
     <div class="sidebar-role-banner px-5 py-3.5 border-b" style="background: {{ $theme['banner'] }}; border-color: {{ $theme['border'] }}">
       <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">LOGIN SEBAGAI</div>
@@ -152,7 +152,8 @@
     </div>
 
     <!-- Navigation Menu -->
-    <div class="px-3.5 py-4 <div class="sidebar-menu-heading px-3 pb-1.5 text-[10px] space-y-1">
+
+    <div class="px-3.5 py-4 space-y-1">
       <div class="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">MENU UTAMA</div>
 
       @foreach($menus as $m)
@@ -289,215 +290,244 @@
     }
 
 
-/* FOOTER PROFIL PETUGAS */
+    /* FOOTER PROFIL PETUGAS */
 
-#mobileSidebar > div:last-child {
-    padding: 16px 14px;
-    background: #fffdfb;
-    border-top: 1px solid #eee8e3;
-}
+    #mobileSidebar > div:last-child {
+        padding: 16px 14px;
+        background: #fffdfb;
+        border-top: 1px solid #eee8e3;
 
-/* Nama petugas */
-#mobileSidebar > div:last-child > div:first-child {
-    min-height: 44px;
-    padding: 0 10px;
-    margin-bottom: 8px;
-    border-radius: 10px;
-    background: #f8f6f4;
-    color: #475569;
-    font-size: 12px;
-    font-weight: 700;
-}
+    }
 
-/* Ikon profil */
-#mobileSidebar > div:last-child > div:first-child svg {
-    color: #8b969f;
-    width: 17px;
-    height: 17px;
-}
+    /* Nama petugas */
+    #mobileSidebar > div:last-child > div:first-child {
+        min-height: 44px;
+        padding: 0 10px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+        background: #f8f6f4;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
 
-/* Tombol keluar */
-#mobileSidebar form button {
-    min-height: 44px;
-    padding: 11px 13px;
-    border: 1px solid #e8ded8;
-    border-radius: 10px;
-    background: #fff8f5;
-    color: #a94b37;
-    font-size: 12px;
-    font-weight: 700;
-    transition: all .2s ease;
-}
+    }
 
-#mobileSidebar form button:hover {
-    background: #fff0eb;
-    border-color: #efc7ba;
-    color: #c03925;
-    transform: translateY(-1px);
-}
+    /* Ikon profil */
+    #mobileSidebar > div:last-child > div:first-child svg {
+        color: #8b969f;
+        width: 17px;
+        height: 17px;
 
+    }
 
-/* SIDEBAR COLLAPSE */
-#mobileSidebar {
-    transition: width .25s ease, min-width .25s ease;
-    overflow-x: hidden;
-}
+    /* Tombol keluar */
+    #mobileSidebar form button {
+        min-height: 44px;
+        padding: 11px 13px;
+        border: 1px solid #e8ded8;
+        border-radius: 10px;
+        background: #fff8f5;
+        color: #a94b37;
+        font-size: 12px;
+        font-weight: 700;
+        transition: all .2s ease;
 
-#mobileSidebar.sidebar-collapsed {
-    width: 76px !important;
-    min-width: 76px !important;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed .sidebar-brand-text,
-#mobileSidebar.sidebar-collapsed .sidebar-role-banner,
-#mobileSidebar.sidebar-collapsed .sidebar-menu-heading,
-#mobileSidebar.sidebar-collapsed .nav-item > span > span,
-#mobileSidebar.sidebar-collapsed .select-none span > span,
-#mobileSidebar.sidebar-collapsed .select-none > svg:last-child,
-#mobileSidebar.sidebar-collapsed > div:last-child > div:first-child span,
-#mobileSidebar.sidebar-collapsed form button span {
-    display: none !important;
-}
+    #mobileSidebar form button:hover {
+        background: #fff0eb;
+        border-color: #efc7ba;
+        color: #c03925;
+        transform: translateY(-1px);
 
-#mobileSidebar.sidebar-collapsed .nav-item,
-#mobileSidebar.sidebar-collapsed .select-none {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed .nav-item > span,
-#mobileSidebar.sidebar-collapsed .select-none > span {
-    justify-content: center;
-}
+    /* SIDEBAR COLLAPSE */
+    #mobileSidebar {
+        transition: width .25s ease, min-width .25s ease;
+        overflow-x: hidden;
 
-#mobileSidebar.sidebar-collapsed > div:first-child > div:first-child {
-    justify-content: center;
-    flex-wrap: wrap;
-    padding-left: 10px;
-    padding-right: 10px;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed > div:last-child > div:first-child,
-#mobileSidebar.sidebar-collapsed form button {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-}
+    #mobileSidebar.sidebar-collapsed {
+        width: 76px !important;
+        min-width: 76px !important;
 
-#mobileSidebar.sidebar-collapsed #sidebarCollapseIcon {
-    transform: rotate(180deg);
-}
+    }
 
-#sidebarCollapseIcon {
-    transition: transform .25s ease;
-}
-/* Sembunyikan scrollbar sidebar */
-#mobileSidebar > div:first-child {
-    overflow-x: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
+    #mobileSidebar.sidebar-collapsed .sidebar-brand-text,
+    #mobileSidebar.sidebar-collapsed .sidebar-role-banner,
+    #mobileSidebar.sidebar-collapsed .sidebar-menu-heading,
+    #mobileSidebar.sidebar-collapsed .nav-item > span > span,
+    #mobileSidebar.sidebar-collapsed .select-none span > span,
+    #mobileSidebar.sidebar-collapsed .select-none > svg:last-child,
+    #mobileSidebar.sidebar-collapsed > div:last-child > div:first-child span,
+    #mobileSidebar.sidebar-collapsed form button span {
+        display: none !important;
 
-#mobileSidebar > div:first-child::-webkit-scrollbar {
-    display: none;
-}
+    }
 
-/* Sembunyikan scrollbar horizontal sidebar */
-#mobileSidebar::-webkit-scrollbar {
-    display: none;
-}
+    #mobileSidebar.sidebar-collapsed .nav-item,
+    #mobileSidebar.sidebar-collapsed .select-none {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
 
-/* Memperbaiki posisi tombol hamburger */
-#mobileSidebar .sidebar-brand-header {
-    position: relative;
-    padding-right: 54px;
-    gap: 10px;
-}
+    }
 
-#mobileSidebar .sidebar-brand-text {
-    flex: 1;
-    min-width: 0;
-    padding-right: 0;
-}
+    #mobileSidebar.sidebar-collapsed .nav-item > span,
+    #mobileSidebar.sidebar-collapsed .select-none > span {
+        justify-content: center;
 
-#mobileSidebar .sidebar-brand-text > div:last-child {
-    white-space: normal;
-    line-height: 1.3;
-}
+    }
 
-#mobileSidebar #sidebarCollapseBtn {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    margin: 0;
-    width: 32px;
-    height: 32px;
-}
+    #mobileSidebar.sidebar-collapsed > div:first-child > div:first-child {
+        justify-content: center;
+        flex-wrap: wrap;
+        padding-left: 10px;
+        padding-right: 10px;
 
+    }
 
-/* PERAPIAN SIDEBAR SAAT MENGECIL */
+    #mobileSidebar.sidebar-collapsed > div:last-child > div:first-child,
+    #mobileSidebar.sidebar-collapsed form button {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
 
-#mobileSidebar.sidebar-collapsed .sidebar-brand-header {
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 6px;
-    min-height: 112px;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed .sidebar-brand-text {
-    display: none !important;
-}
+    #mobileSidebar.sidebar-collapsed #sidebarCollapseIcon {
+        transform: rotate(180deg);
 
-#mobileSidebar.sidebar-collapsed #sidebarCollapseBtn {
-    position: static;
-    transform: none;
-    margin: 0;
-    width: 34px;
-    height: 34px;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed .sidebar-role-banner,
-#mobileSidebar.sidebar-collapsed .sidebar-menu-heading {
-    display: none !important;
-}
+    #sidebarCollapseIcon {
+        transition: transform .25s ease;
+    }
 
-#mobileSidebar.sidebar-collapsed .nav-item {
-    justify-content: center;
-    padding: 12px 0;
-    min-height: 46px;
-}
+    /* Sembunyikan scrollbar sidebar */
+    #mobileSidebar > div:first-child {
+        overflow-x: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
 
-#mobileSidebar.sidebar-collapsed .nav-item > span {
-    justify-content: center;
-    gap: 0;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed .nav-item > span > span {
-    display: none !important;
-}
+    #mobileSidebar > div:first-child::-webkit-scrollbar {
+        display: none;
 
-#mobileSidebar.sidebar-collapsed .select-none {
-    justify-content: center;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed .select-none > span {
-    justify-content: center;
-}
+    /* Sembunyikan scrollbar horizontal sidebar */
+    #mobileSidebar::-webkit-scrollbar {
+        display: none;
 
-#mobileSidebar.sidebar-collapsed > div:last-child {
-    padding: 12px 6px;
-}
+    }
 
-#mobileSidebar.sidebar-collapsed form button {
-    justify-content: center;
-    padding: 10px 0;
-}
+    /* Memperbaiki posisi tombol hamburger */
+    #mobileSidebar .sidebar-brand-header {
+        position: relative;
+        padding-right: 54px;
+        gap: 10px;
+
+    }
+
+    #mobileSidebar .sidebar-brand-text {
+        flex: 1;
+        min-width: 0;
+        padding-right: 0;
+
+    }
+
+    #mobileSidebar .sidebar-brand-text > div:last-child {
+        white-space: normal;
+        line-height: 1.3;
+
+    }
+
+    #mobileSidebar #sidebarCollapseBtn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        margin: 0;
+        width: 32px;
+        height: 32px;
+
+    }
 
 
+    /* PERAPIAN SIDEBAR SAAT MENGECIL */
+
+    #mobileSidebar.sidebar-collapsed .sidebar-brand-header {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 6px;
+        min-height: 112px;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .sidebar-brand-text {
+        display: none !important;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed #sidebarCollapseBtn {
+        position: static;
+        transform: none;
+        margin: 0;
+        width: 34px;
+        height: 34px;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .sidebar-role-banner,
+    #mobileSidebar.sidebar-collapsed .sidebar-menu-heading {
+        display: none !important;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .nav-item {
+        justify-content: center;
+        padding: 12px 0;
+        min-height: 46px;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .nav-item > span {
+        justify-content: center;
+        gap: 0;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .nav-item > span > span {
+        display: none !important;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .select-none {
+        justify-content: center;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed .select-none > span {
+        justify-content: center;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed > div:last-child {
+        padding: 12px 6px;
+
+    }
+
+    #mobileSidebar.sidebar-collapsed form button {
+        justify-content: center;
+        padding: 10px 0;
+
+    }
 </style>
 
 <script>
@@ -510,9 +540,11 @@ document.addEventListener('DOMContentLoaded', function () {
     button.addEventListener('click', function () {
         sidebar.classList.toggle('sidebar-collapsed');
         document.body.classList.toggle(
-    'sidebar-is-collapsed',
-    sidebar.classList.contains('sidebar-collapsed')
-);
+            'sidebar-is-collapsed',
+            sidebar.classList.contains('sidebar-collapsed')
+        );
+
+
         const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
 
         button.setAttribute(
@@ -526,4 +558,6 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     });
 });
+
+
 </script>
