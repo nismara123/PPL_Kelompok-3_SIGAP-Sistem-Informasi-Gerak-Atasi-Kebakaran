@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Form Laporan Karhutla - SIGAP</title>
-
+    <link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
         * {
             box-sizing: border-box;
@@ -197,6 +198,53 @@
             value="{{ old('lokasi') }}"
             required
         >
+        
+        <label>Tentukan Titik Lokasi Kebakaran</label>
+
+        <p style="font-size:13px; color:#777; margin-top:6px;">
+            Klik pada peta untuk menentukan lokasi kejadian.
+        </p>
+
+        <div id="map" style="
+            height:350px;
+            width:100%;
+            margin-top:10px;
+            border-radius:8px;
+            border:1px solid #ddd;
+            z-index:1;
+        "></div>
+        
+<button type="button" id="btn-lokasi" style="
+    margin-top:12px;
+    padding:11px 16px;
+    width:100%;
+    background:#17603b;
+    color:white;
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+">
+    📍 Gunakan Lokasi Saya Saat Ini
+</button>
+
+<p id="lokasi-info" style="
+    font-size:13px;
+    color:#666;
+    margin-top:8px;
+">
+    Tekan tombol untuk mengambil lokasi perangkat Anda.
+</p>
+
+
+        <input type="hidden" name="latitude" id="latitude">
+<input type="hidden" name="longitude" id="longitude">
+
+        <div style="margin-top:10px; font-size:13px; color:#666;">
+            Latitude: <span id="lat-text">Belum dipilih</span>
+            <br>
+            Longitude: <span id="lng-text">Belum dipilih</span>
+        </div>
+
 
         <label for="waktu_kejadian">Waktu Kejadian</label>
 
@@ -237,6 +285,218 @@
     </div>
 
 </div>
+
+
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const map = L.map('map').setView([-7.424, 109.231], 11);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+
+    
+
+
+let requestAlamat = 0;
+
+async function tampilkanLokasi(lat, lng) {
+
+    const posisi = [lat, lng];
+
+    // Buat atau pindahkan marker
+    if (marker) {
+        marker.setLatLng(posisi);
+    } else {
+        marker = L.marker(posisi, {
+            draggable: true
+        }).addTo(map);
+
+        // Jika marker digeser manual
+        marker.on('dragend', function(e) {
+            const titik = e.target.getLatLng();
+
+            tampilkanLokasi(
+                titik.lat,
+                titik.lng
+            );
+        });
+    }
+
+    // Tampilkan titik lokasi
+    map.setView(posisi, 18);
+
+    // Simpan koordinat ke input tersembunyi
+    document.getElementById('latitude').value = lat;
+    document.getElementById('longitude').value = lng;
+
+    document.getElementById('lat-text').textContent =
+        lat.toFixed(7);
+
+    document.getElementById('lng-text').textContent =
+        lng.toFixed(7);
+
+    const lokasiInfo = document.getElementById('lokasi-info');
+    const inputLokasi = document.getElementById('lokasi');
+
+    // Penanda agar hasil pencarian lama tidak menimpa hasil baru
+    const requestSekarang = ++requestAlamat;
+
+    lokasiInfo.textContent = 'Sedang mencari alamat lokasi...';
+
+    try {
+
+        const params = new URLSearchParams({
+            format: 'jsonv2',
+            lat: lat,
+            lon: lng,
+            zoom: 18,
+            addressdetails: 1,
+            'accept-language': 'id'
+        });
+
+        const response = await fetch(
+            'https://nominatim.openstreetmap.org/reverse?' + params
+        );
+
+        if (!response.ok) {
+            throw new Error('Gagal mengambil alamat');
+        }
+
+        const data = await response.json();
+
+        // Abaikan hasil pencarian dari titik sebelumnya
+        if (requestSekarang !== requestAlamat) {
+            return;
+        }
+
+        const a = data.address || {};
+
+        // Susun alamat berdasarkan data yang tersedia
+        const alamat = [
+            a.road,
+            a.neighbourhood || a.suburb,
+            a.village || a.quarter || a.hamlet,
+            a.city_district || a.town || a.city,
+            a.county,
+            a.state
+        ].filter((item, index, array) =>
+            item && array.indexOf(item) === index
+        );
+
+        if (alamat.length > 0) {
+
+            inputLokasi.value = alamat.join(', ');
+
+            lokasiInfo.textContent =
+                'Alamat berhasil ditemukan. Silakan periksa kembali.';
+
+        } else if (data.display_name) {
+
+            inputLokasi.value = data.display_name;
+
+            lokasiInfo.textContent =
+                'Alamat ditemukan, tetapi detail wilayah terbatas.';
+
+        } else {
+
+            lokasiInfo.textContent =
+                'Alamat tidak ditemukan. Silakan isi secara manual.';
+        }
+
+    } catch (error) {
+
+        if (requestSekarang !== requestAlamat) {
+            return;
+        }
+
+        lokasiInfo.textContent =
+            'Gagal mencari alamat. Silakan isi lokasi secara manual.';
+    }
+}
+
+
+
+   
+// Pilih titik lokasi langsung dari peta
+map.on('click', function(e) {
+
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+
+    // Update marker, koordinat, dan alamat otomatis
+    tampilkanLokasi(lat, lng);
+    map.on('click', function(e) {
+
+    tampilkanLokasi(
+        e.latlng.lat,
+        e.latlng.lng
+    );
+
+});
+
+
+});
+
+
+    // Ambil lokasi GPS perangkat
+    document.getElementById('btn-lokasi').addEventListener('click', function() {
+
+        const info = document.getElementById('lokasi-info');
+
+        if (!navigator.geolocation) {
+            info.textContent = 'Browser tidak mendukung fitur lokasi.';
+            return;
+        }
+
+        info.textContent = 'Sedang mengambil lokasi perangkat...';
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+
+                tampilkanLokasi(lat, lng);
+
+                info.textContent =
+                    'Lokasi perangkat berhasil ditemukan. Akurasi sekitar ' +
+                    Math.round(position.coords.accuracy) + ' meter.';
+            },
+
+            function(error) {
+
+                if (error.code === 1) {
+                    info.textContent =
+                        'Izin lokasi ditolak. Silakan izinkan akses lokasi di browser.';
+                } else if (error.code === 2) {
+                    info.textContent =
+                        'Lokasi perangkat tidak tersedia.';
+                } else {
+                    info.textContent =
+                        'Waktu pengambilan lokasi habis. Silakan coba lagi.';
+                }
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+
+    });
+
+});
+</script>
 
 </body>
 </html>

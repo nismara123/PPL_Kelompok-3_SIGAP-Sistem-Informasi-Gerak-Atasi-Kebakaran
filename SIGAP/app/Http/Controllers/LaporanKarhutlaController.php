@@ -17,12 +17,14 @@ class LaporanKarhutlaController extends Controller
     // Menyimpan laporan masyarakat
     public function store(Request $request)
     {
-        $request->validate([
-            'lokasi' => 'required|string|max:255',
-            'waktu_kejadian' => 'required|date',
-            'deskripsi' => 'required|string',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
+        $validated = $request->validate([
+    'lokasi' => 'required|string|max:255',
+    'waktu_kejadian' => 'required|date',
+    'deskripsi' => 'required|string',
+    'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+    'latitude' => 'required|numeric|between:-90,90',
+    'longitude' => 'required|numeric|between:-180,180',
+]);
 
         // Membuat kode laporan unik
         do {
@@ -51,6 +53,8 @@ class LaporanKarhutlaController extends Controller
             'deskripsi' => $request->deskripsi,
             'foto' => $foto,
             'status' => 'Menunggu',
+            'latitude' => $validated['latitude'],
+            'longitude' => $validated['longitude'],
         ]);
 
         return redirect()

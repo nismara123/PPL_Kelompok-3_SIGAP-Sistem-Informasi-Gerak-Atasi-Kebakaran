@@ -1,12 +1,13 @@
 @php
     $role = auth()->user()->role ?? null;
 
-    // Warna aksen per role (struktur role tidak diubah, hanya tema tampilan)
+    
+   // Warna aksen semua role menggunakan tema merah
     $theme = match ($role) {
-        'rr' => ['ac' => '#15803d', 'soft' => '#ecf8ef', 'banner' => '#f1faf4', 'border' => '#d3eddb'],
-        'damkar' => ['ac' => '#c81e1e', 'soft' => '#fef0f0', 'banner' => '#fff5f5', 'border' => '#fcdada'],
-        default => ['ac' => '#e03c22', 'soft' => '#fff1ee', 'banner' => '#fff5f3', 'border' => '#fde5e0'],
-    };
+    'rr' => ['ac' => '#c81e1e', 'soft' => '#fef0f0', 'banner' => '#fff5f5', 'border' => '#fcdada'],
+    'damkar' => ['ac' => '#c81e1e', 'soft' => '#fef0f0', 'banner' => '#fff5f5', 'border' => '#fcdada'],
+    default => ['ac' => '#c81e1e', 'soft' => '#fef0f0', 'banner' => '#fff5f5', 'border' => '#fcdada'],
+};
 
     $roleLabel = match ($role) {
         'pusdalops' => 'BPBD Pusdalops',
@@ -96,12 +97,12 @@
     };
 @endphp
 
-<aside id="mobileSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+<aside id="mobileSidebar" class="fixed top-0 left-0 z-40 flex flex-col justify-between w-64 h-screen transition-transform duration-200 -translate-x-full bg-white border-r lg:sticky border-slate-200/80 lg:translate-x-0 shrink-0">
   <div class="overflow-y-auto">
 
 
 <!-- Brand Header -->
-<div class="sidebar-brand-header flex items-center gap-3 px-3 py-4 border-b border-slate-100">
+<div class="flex items-center gap-3 px-3 py-4 border-b sidebar-brand-header border-slate-100">
 
     <!-- Logo -->
     <div class="flex items-center justify-center text-white shadow-sm w-11 h-11 rounded-xl shrink-0"
@@ -127,7 +128,7 @@
     <button
         type="button"
         id="sidebarCollapseBtn"
-        class="ml-auto flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:bg-slate-100 transition shrink-0"
+        class="flex items-center justify-center ml-auto transition rounded-lg w-9 h-9 text-slate-600 hover:bg-slate-100 shrink-0"
         aria-label="Kecilkan sidebar"
         title="Kecilkan sidebar">
 
@@ -194,8 +195,8 @@
   </div>
 
   <!-- Footer: profil + keluar -->
-  <div class="p-4 border-t border-slate-100 space-y-3">
-    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 px-1">
+  <div class="p-4 space-y-3 border-t border-slate-100">
+    <div class="flex items-center gap-2 px-1 text-xs font-semibold text-slate-700">
       <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
       </svg>
