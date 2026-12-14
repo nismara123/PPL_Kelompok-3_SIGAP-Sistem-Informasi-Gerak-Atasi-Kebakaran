@@ -7,10 +7,11 @@ use App\Http\Controllers\StatusPenangananController;
 use App\Http\Controllers\TindakLanjutLaporanController;
 use App\Models\LaporanKarhutla;
 use App\Models\WilayahKarhutla;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HasilPenangananController;
 use App\Http\Controllers\PenilaianRisikoController;
-
+use App\Http\Controllers\PetaPantauanController;
 
 Route::get('/n', function () {
     return view('welcome');
@@ -63,7 +64,7 @@ Route::get('/pusdalops/dashboard', function () {
 })->middleware('auth')->name('pusdalops.dashboard');
 
 Route::get('/damkar/dashboard', function () {
-    $dasar = \App\Models\KoordinasiDamkar::where('petugas_damkar_id', auth()->id());
+    $dasar = \App\Models\KoordinasiDamkar::where('petugas_damkar_id', Auth::id());
 
     $ringkasan = [
         'total' => (clone $dasar)->count(),
@@ -153,6 +154,16 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/laporan/{id}/setujui', [LaporanKarhutlaController::class, 'setujui'])->whereNumber('id')->name('api.laporan.setujui');
         Route::post('/laporan/{id}/tolak', [LaporanKarhutlaController::class, 'tolak'])->whereNumber('id')->name('api.laporan.tolak');
     });
+
+    //PBI 31
+    // PBI-031
+Route::get('/peta-pantauan', [PetaPantauanController::class, 'index'])
+    ->name('peta.pantauan');
+
+Route::get('/peta', [PetaPantauanController::class, 'index'])
+    ->name('peta.index');
+
 });
+
 
 require __DIR__.'/auth.php';

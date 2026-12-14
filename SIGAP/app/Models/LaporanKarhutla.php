@@ -6,11 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class LaporanKarhutla extends Model
 {
-    protected $table = 'laporan_karhutla';
+      protected $table = 'laporan_karhutla';
 
     protected $fillable = [
         'kode_laporan',
         'lokasi',
+        'latitude',
+        'longitude',
         'waktu_kejadian',
         'deskripsi',
         'foto',
@@ -27,9 +29,13 @@ class LaporanKarhutla extends Model
         'dinilai_oleh',
         'dinilai_pada',
         'riwayat_penilaian',
+        'latitude',
+        'longitude',
     ];
 
     protected $casts = [
+        'latitude' => 'decimal:7',
+        'longitude' => 'decimal:7',
         'waktu_kejadian' => 'datetime',
         'diubah_pada' => 'datetime',
         'dinilai_pada' => 'datetime',
@@ -37,7 +43,6 @@ class LaporanKarhutla extends Model
         'riwayat_penilaian' => 'array',
     ];
 
-    // Daftar status yang diperbolehkan
     const STATUS_MENUNGGU = 'Menunggu';
     const STATUS_TERVERIFIKASI = 'Terverifikasi';
     const STATUS_TIDAK_TERVERIFIKASI = 'Tidak Terverifikasi';
@@ -48,9 +53,6 @@ class LaporanKarhutla extends Model
         self::STATUS_TIDAK_TERVERIFIKASI => 'Tidak Terverifikasi',
     ];
 
-    /**
-     * Helper untuk menentukan badge warna tingkat risiko
-     */
     public function getBadgeTingkatRisikoAttribute(): string
     {
         return match ($this->tingkat_risiko) {
@@ -62,9 +64,6 @@ class LaporanKarhutla extends Model
         };
     }
 
-    /**
-     * Helper untuk menentukan badge warna prioritas
-     */
     public function getBadgePrioritasAttribute(): string
     {
         return match ($this->prioritas_penanganan) {
