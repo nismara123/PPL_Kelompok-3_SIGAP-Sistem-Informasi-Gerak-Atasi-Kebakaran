@@ -63,6 +63,7 @@
             ['label' => 'Koordinasi Damkar', 'icon' => $iconDamkar, 'href' => route('koordinasi-damkar.index'), 'active' => request()->routeIs('koordinasi-damkar.*')],
             ['label' => 'Hasil Penanganan', 'icon' => $iconHasil, 'href' => route('hasil-penanganan.bpbd.index'), 'active' => request()->routeIs('hasil-penanganan.bpbd.*')],
             ['label' => 'Rehabilitasi Lahan', 'icon' => $iconRehab, 'href' => route('rehabilitasi.index'), 'active' => request()->routeIs('rehabilitasi.*')],
+            ['label' => 'Peta Persebaran', 'icon' => $iconPeta, 'href' => route('pusdalops.peta'), 'active' => request()->routeIs('pusdalops.peta*')],
         ],
         'damkar' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('damkar.dashboard'), 'active' => request()->routeIs('damkar.dashboard')],
@@ -83,7 +84,6 @@
     $locked = match ($role) {
         'pusdalops' => [
             ['label' => 'Monitoring Penanganan', 'icon' => $iconMonitor],
-            ['label' => 'Peta Persebaran', 'icon' => $iconPeta],
         ],
         'damkar' => [
 
