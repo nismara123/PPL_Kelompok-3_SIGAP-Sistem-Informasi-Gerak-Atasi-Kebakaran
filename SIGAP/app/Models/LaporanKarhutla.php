@@ -11,6 +11,8 @@ class LaporanKarhutla extends Model
     protected $fillable = [
         'kode_laporan',
         'lokasi',
+        'kecamatan',
+        'desa_kelurahan',
         'latitude',
         'longitude',
         'waktu_kejadian',
@@ -29,8 +31,6 @@ class LaporanKarhutla extends Model
         'dinilai_oleh',
         'dinilai_pada',
         'riwayat_penilaian',
-        'latitude',
-        'longitude',
     ];
 
     protected $casts = [

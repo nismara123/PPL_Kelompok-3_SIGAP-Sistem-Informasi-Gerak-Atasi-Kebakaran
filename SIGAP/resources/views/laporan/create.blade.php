@@ -237,7 +237,24 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 
         <input type="hidden" name="latitude" id="latitude">
-<input type="hidden" name="longitude" id="longitude">
+        <input type="hidden" name="longitude" id="longitude">
+        <label for="desa_kelurahan">Desa/Kelurahan</label>
+<input
+    type="text"
+    id="desa_kelurahan"
+    name="desa_kelurahan"
+    placeholder="Otomatis terdeteksi dari peta"
+    readonly
+>
+
+<label for="kecamatan">Kecamatan</label>
+<input
+    type="text"
+    id="kecamatan"
+    name="kecamatan"
+    placeholder="Otomatis terdeteksi dari peta"
+    readonly
+>
 
         <div style="margin-top:10px; font-size:13px; color:#666;">
             Latitude: <span id="lat-text">Belum dipilih</span>
@@ -301,6 +318,95 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let marker = null;
 
+    // Mengambil data batas wilayah Banyumas
+let geojsonWilayah = null;
+
+fetch("{{ asset('geojson/banyumas.geojson') }}")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('GeoJSON gagal dimuat');
+        }
+        return response.json();
+    })
+    .then(data => {
+        geojsonWilayah = data;
+        console.log('Data wilayah Banyumas berhasil dimuat');
+    })
+    .catch(error => {
+        console.error(error);
+        alert('Data batas wilayah Banyumas gagal dimuat.');
+    });
+
+
+// Mengecek apakah titik berada di dalam polygon
+function titikDalamPolygon(point, ring) {
+    const [x, y] = point;
+    let inside = false;
+
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0];
+        const yi = ring[i][1];
+        const xj = ring[j][0];
+        const yj = ring[j][1];
+
+        const intersect =
+            ((yi > y) !== (yj > y)) &&
+            (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+
+        if (intersect) inside = !inside;
+    }
+
+    return inside;
+}
+
+
+// Memeriksa Polygon termasuk lubang di dalamnya
+function cekPolygon(point, polygon) {
+    if (!titikDalamPolygon(point, polygon[0])) {
+        return false;
+    }
+
+    for (let i = 1; i < polygon.length; i++) {
+        if (titikDalamPolygon(point, polygon[i])) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+// Mendeteksi desa dan kecamatan berdasarkan koordinat
+function deteksiWilayah(lat, lng) {
+    if (!geojsonWilayah) {
+        return null;
+    }
+
+    const point = [lng, lat];
+
+    for (const feature of geojsonWilayah.features) {
+        const geometry = feature.geometry;
+        let ditemukan = false;
+
+        if (geometry.type === 'Polygon') {
+            ditemukan = cekPolygon(point, geometry.coordinates);
+        } else if (geometry.type === 'MultiPolygon') {
+            ditemukan = geometry.coordinates.some(polygon =>
+                cekPolygon(point, polygon)
+            );
+        }
+
+        if (ditemukan) {
+            return {
+                desa: feature.properties.WADMKD,
+                kecamatan: feature.properties.WADMKC
+            };
+        }
+    }
+
+    return null;
+}
+
     
 
 
@@ -335,6 +441,17 @@ async function tampilkanLokasi(lat, lng) {
     // Simpan koordinat ke input tersembunyi
     document.getElementById('latitude').value = lat;
     document.getElementById('longitude').value = lng;
+
+    // Deteksi desa dan kecamatan
+const wilayah = deteksiWilayah(lat, lng);
+
+if (wilayah) {
+    document.getElementById('desa_kelurahan').value = wilayah.desa;
+    document.getElementById('kecamatan').value = wilayah.kecamatan;
+} else {
+    document.getElementById('desa_kelurahan').value = '';
+    document.getElementById('kecamatan').value = '';
+}
 
     document.getElementById('lat-text').textContent =
         lat.toFixed(7);

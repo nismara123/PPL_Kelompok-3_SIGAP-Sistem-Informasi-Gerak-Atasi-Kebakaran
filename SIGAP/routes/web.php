@@ -163,6 +163,11 @@ Route::get('/peta-pantauan', [PetaPantauanController::class, 'index'])
 Route::get('/peta', [PetaPantauanController::class, 'index'])
     ->name('peta.index');
 
+// Peta khusus Pusdalops
+Route::get('/pusdalops/peta', [PetaPantauanController::class, 'pusdalops'])
+    ->name('pusdalops.peta');
+
+
 });
 
 

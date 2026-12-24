@@ -17,8 +17,10 @@ class LaporanKarhutlaController extends Controller
     // Menyimpan laporan masyarakat
     public function store(Request $request)
     {
-        $validated = $request->validate([
+       $validated = $request->validate([
     'lokasi' => 'required|string|max:255',
+    'kecamatan' => 'nullable|string|max:255',
+    'desa_kelurahan' => 'nullable|string|max:255',
     'waktu_kejadian' => 'required|date',
     'deskripsi' => 'required|string',
     'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
@@ -47,15 +49,17 @@ class LaporanKarhutlaController extends Controller
 
         // Menyimpan data laporan
         $laporan = LaporanKarhutla::create([
-            'kode_laporan' => $kodeLaporan,
-            'lokasi' => $request->lokasi,
-            'waktu_kejadian' => $request->waktu_kejadian,
-            'deskripsi' => $request->deskripsi,
-            'foto' => $foto,
-            'status' => 'Menunggu',
-            'latitude' => $validated['latitude'],
-            'longitude' => $validated['longitude'],
-        ]);
+    'kode_laporan' => $kodeLaporan,
+    'lokasi' => $request->lokasi,
+    'kecamatan' => $validated['kecamatan'] ?? null,
+    'desa_kelurahan' => $validated['desa_kelurahan'] ?? null,
+    'waktu_kejadian' => $request->waktu_kejadian,
+    'deskripsi' => $request->deskripsi,
+    'foto' => $foto,
+    'status' => 'Menunggu',
+    'latitude' => $validated['latitude'],
+    'longitude' => $validated['longitude'],
+]);
 
         return redirect()
             ->route('laporan.cekStatus')
