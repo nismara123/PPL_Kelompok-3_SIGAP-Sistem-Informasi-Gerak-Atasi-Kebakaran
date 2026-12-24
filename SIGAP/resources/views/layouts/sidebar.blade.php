@@ -70,6 +70,8 @@
             ['label' => 'Koordinasi Damkar', 'icon' => $iconDamkar, 'href' => route('koordinasi-damkar.index'), 'active' => request()->routeIs('koordinasi-damkar.*')],
             ['label' => 'Update Status Penanganan', 'icon' => $iconUpdate, 'href' => route('status-penanganan.index'), 'active' => request()->routeIs('status-penanganan.*')],
             ['label' => 'Hasil Penanganan', 'icon' => $iconHasil, 'href' => route('hasil-penanganan.index'), 'active' => request()->routeIs('hasil-penanganan.index', 'hasil-penanganan.create')],
+            ['label' => 'Peta Persebaran', 'icon' => $iconPeta, 'href' => route('damkar.peta'), 'active' => request()->routeIs('damkar.peta*')],
+
         ],
         'rr' => [
             ['label' => 'Dashboard', 'icon' => $iconDashboard, 'href' => route('rr.dashboard'), 'active' => request()->routeIs('rr.dashboard')],

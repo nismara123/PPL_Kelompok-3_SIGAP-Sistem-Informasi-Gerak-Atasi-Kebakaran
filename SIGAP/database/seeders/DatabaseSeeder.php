@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             WilayahKarhutlaSeeder::class,
             KerusakanLahanSeeder::class,
             LaporanKarhutlaSeeder::class,
+            KoordinasiDamkarSeeder::class,
         ]);
 
         User::factory()->create([
