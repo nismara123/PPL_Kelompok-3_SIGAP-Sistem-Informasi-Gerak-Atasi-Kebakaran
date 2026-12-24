@@ -168,6 +168,8 @@ Route::get('/pusdalops/peta', [PetaPantauanController::class, 'pusdalops'])
     ->name('pusdalops.peta');
 
 
+    Route::get('/damkar/peta', [PetaPantauanController::class, 'damkar'])
+    ->name('damkar.peta');
 });
 
 
