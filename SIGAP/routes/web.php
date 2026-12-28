@@ -7,6 +7,7 @@ use App\Http\Controllers\StatusPenangananController;
 use App\Http\Controllers\TindakLanjutLaporanController;
 use App\Models\LaporanKarhutla;
 use App\Models\WilayahKarhutla;
+use App\Models\TindakLanjutLaporan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HasilPenangananController;
@@ -60,7 +61,78 @@ Route::get('/pusdalops/dashboard', function () {
         'total_wilayah' => $totalWilayah,
     ];
 
-    return view('petugas.pusdalops.dashboard', compact('ringkasan', 'laporanTerbaru', 'semuaLaporan'));
+    $totalKejadian = $totalLaporan;
+
+    $totalLuasTerdampak = LaporanKarhutla::whereNotNull('estimasi_luas_terdampak')
+        ->pluck('estimasi_luas_terdampak')
+        ->sum(function ($nilai) {
+            preg_match('/-?\d+(?:[.,]\d+)?/', (string) $nilai, $hasil);
+
+            return isset($hasil[0])
+                ? (float) str_replace(',', '.', $hasil[0])
+                : 0;
+        });
+
+    $statusTerbaruSelesai = TindakLanjutLaporan::query()
+        ->whereNotNull('status_penanganan')
+        ->whereNotNull('waktu_pembaruan')
+        ->whereRaw("
+            tindak_lanjut_laporan.id = (
+                SELECT t2.id
+                FROM tindak_lanjut_laporan AS t2
+                WHERE t2.laporan_karhutla_id = tindak_lanjut_laporan.laporan_karhutla_id
+                AND t2.status_penanganan IS NOT NULL
+                ORDER BY t2.waktu_pembaruan DESC, t2.id DESC
+                LIMIT 1
+            )
+        ")
+        ->where('status_penanganan', TindakLanjutLaporan::STATUS_SELESAI);
+
+    $rataRataMenit = (clone $statusTerbaruSelesai)
+        ->join(
+            'laporan_karhutla',
+            'tindak_lanjut_laporan.laporan_karhutla_id',
+            '=',
+            'laporan_karhutla.id'
+        )
+        ->whereNotNull('laporan_karhutla.waktu_kejadian')
+        ->whereRaw('tindak_lanjut_laporan.waktu_pembaruan >= laporan_karhutla.waktu_kejadian')
+        ->selectRaw("
+            AVG(
+                TIMESTAMPDIFF(
+                    MINUTE,
+                    laporan_karhutla.waktu_kejadian,
+                    tindak_lanjut_laporan.waktu_pembaruan
+                )
+            ) AS rata_rata
+        ")
+        ->value('rata_rata');
+
+    $rataRataWaktuPenanganan = $rataRataMenit !== null
+        ? round($rataRataMenit / 60, 2)
+        : null;
+
+    $statistikBulanan = LaporanKarhutla::query()
+        ->whereNotNull('waktu_kejadian')
+        ->where('waktu_kejadian', '>=', now()->subMonths(11)->startOfMonth())
+        ->selectRaw("
+            YEAR(waktu_kejadian) AS tahun,
+            MONTH(waktu_kejadian) AS bulan,
+            COUNT(*) AS jumlah
+        ")
+        ->groupByRaw('YEAR(waktu_kejadian), MONTH(waktu_kejadian)')
+        ->orderByRaw('YEAR(waktu_kejadian), MONTH(waktu_kejadian)')
+        ->get();
+
+    return view('petugas.pusdalops.dashboard', compact(
+        'ringkasan',
+        'laporanTerbaru',
+        'semuaLaporan',
+        'totalKejadian',
+        'totalLuasTerdampak',
+        'rataRataWaktuPenanganan',
+        'statistikBulanan'
+    ));
 })->middleware('auth')->name('pusdalops.dashboard');
 
 Route::get('/damkar/dashboard', function () {
@@ -110,6 +182,11 @@ Route::post('/cek-status', [LaporanKarhutlaController::class, 'hasilStatus'])
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/laporan', [LaporanKarhutlaController::class, 'index'])->name('laporan.index');
+    // FSI-12 PBI-036: Cetak dan unduh rekapitulasi laporan.
+    Route::get('/laporan/rekapitulasi/cetak', [LaporanKarhutlaController::class, 'cetakRekapitulasi'])
+        ->name('laporan.rekapitulasi.cetak');
+    Route::get('/laporan/rekapitulasi/excel', [LaporanKarhutlaController::class, 'unduhRekapitulasiExcel'])
+        ->name('laporan.rekapitulasi.excel');
     Route::get('/laporan/{id}', [LaporanKarhutlaController::class, 'show'])->whereNumber('id')->name('laporan.show');
     Route::post('/laporan/{id}/setujui', [LaporanKarhutlaController::class, 'setujui'])->whereNumber('id')->name('laporan.setujui');
     Route::post('/laporan/{id}/tolak', [LaporanKarhutlaController::class, 'tolak'])->whereNumber('id')->name('laporan.tolak');

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\KoordinasiDamkar;
 use App\Models\LaporanKarhutla;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,14 +19,9 @@ class KoordinasiDamkarController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        // Query dasar: Damkar hanya melihat permintaan miliknya sendiri.
+        // Semua akun dengan role Damkar dapat melihat seluruh permintaan.
         $dasar = KoordinasiDamkar::query();
 
-        if (auth()->user()->role === 'damkar') {
-            $dasar->where('petugas_damkar_id', auth()->id());
-        }
-
-        // Ringkasan untuk kartu statistik.
         $ringkasan = [
             'total' => (clone $dasar)->count(),
             'menunggu' => (clone $dasar)->where('status', 'Menunggu Konfirmasi')->count(),
@@ -41,12 +35,10 @@ class KoordinasiDamkarController extends Controller
             'petugasBpbd'
         ])->latest();
 
-        // Filter status.
         if ($request->filled('status') && $request->status !== 'semua') {
             $query->where('status', $request->status);
         }
 
-        // Pencarian kode laporan, lokasi, atau nama petugas Damkar.
         if ($request->filled('q')) {
             $kata = $request->q;
             $query->where(function ($q) use ($kata) {
@@ -54,6 +46,8 @@ class KoordinasiDamkarController extends Controller
                     $l->where('kode_laporan', 'like', "%{$kata}%")
                       ->orWhere('lokasi', 'like', "%{$kata}%");
                 })->orWhereHas('petugasDamkar', function ($u) use ($kata) {
+                    $u->where('name', 'like', "%{$kata}%");
+                })->orWhereHas('petugasBpbd', function ($u) use ($kata) {
                     $u->where('name', 'like', "%{$kata}%");
                 });
             });
@@ -74,20 +68,14 @@ class KoordinasiDamkarController extends Controller
             abort(403, 'Akses ditolak. Hanya Pusdalops yang dapat mengirim permintaan.');
         }
 
+        // Hanya laporan yang sudah memiliki tingkat risiko valid yang ditawarkan.
         $laporans = LaporanKarhutla::latest()->get();
 
-        $petugasDamkar = User::where('role', 'damkar')
-            ->orderBy('name')
-            ->get();
-
-        return view('koordinasi-damkar.create', compact(
-            'laporans',
-            'petugasDamkar'
-        ));
+        return view('koordinasi-damkar.create', compact('laporans'));
     }
 
     /**
-     * Menyimpan permintaan penanganan kepada Damkar.
+     * Menyimpan permintaan penanganan untuk seluruh role Damkar.
      * PBI-016.
      */
     public function store(Request $request)
@@ -98,30 +86,11 @@ class KoordinasiDamkarController extends Controller
 
         $validated = $request->validate([
             'laporan_karhutla_id' => 'required|exists:laporan_karhutla,id',
-
-            'petugas_damkar_id' => [
-                'required',
-                'exists:users,id',
-                function ($attribute, $value, $fail) {
-                    $petugas = User::find($value);
-
-                    if (!$petugas || $petugas->role !== 'damkar') {
-                        $fail('Penerima harus merupakan petugas Damkar.');
-                    }
-                },
-            ],
-
-            'metode_komunikasi' => 'required|in:Telepon,WhatsApp,Radio',
-
             'catatan' => 'nullable|string|max:2000',
         ]);
 
-        // Mengambil laporan yang dipilih.
-        $laporan = LaporanKarhutla::findOrFail(
-            $validated['laporan_karhutla_id']
-        );
+        $laporan = LaporanKarhutla::findOrFail($validated['laporan_karhutla_id']);
 
-        // Menentukan tingkat risiko berdasarkan data laporan.
         $prioritas = match (trim((string) $laporan->tingkat_risiko)) {
             'Tinggi' => 'Tinggi',
             'Sedang' => 'Sedang',
@@ -129,7 +98,6 @@ class KoordinasiDamkarController extends Controller
             default => null,
         };
 
-        // Memastikan laporan sudah memiliki tingkat risiko yang valid.
         if ($prioritas === null) {
             return back()
                 ->withInput()
@@ -139,13 +107,14 @@ class KoordinasiDamkarController extends Controller
                 ]);
         }
 
-        // Menyimpan permintaan dengan waktu koordinasi otomatis.
         DB::transaction(function () use ($validated, $prioritas) {
             KoordinasiDamkar::create([
                 'laporan_karhutla_id' => $validated['laporan_karhutla_id'],
-                'petugas_damkar_id' => $validated['petugas_damkar_id'],
+                // Permintaan ditujukan kepada seluruh role Damkar, bukan individu.
+                'petugas_damkar_id' => null,
                 'bpbd_user_id' => auth()->id(),
-                'metode_komunikasi' => $validated['metode_komunikasi'],
+                // Kolom lama dipertahankan untuk kompatibilitas data sebelumnya.
+                'metode_komunikasi' => null,
                 'waktu_koordinasi' => now(),
                 'prioritas' => $prioritas,
                 'status' => 'Menunggu Konfirmasi',
@@ -157,12 +126,12 @@ class KoordinasiDamkarController extends Controller
             ->route('koordinasi-damkar.index')
             ->with(
                 'success',
-                'Permintaan penanganan berhasil dikirim kepada petugas Damkar. Tingkat risiko: ' . $prioritas . '.'
+                'Permintaan penanganan berhasil dikirim kepada seluruh Petugas Damkar. Tingkat risiko: ' . $prioritas . '.'
             );
     }
 
     /**
-     * Menampilkan detail permintaan penanganan.
+     * Menampilkan detail permintaan untuk akun Damkar.
      * PBI-018.
      */
     public function show($id)
@@ -175,33 +144,19 @@ class KoordinasiDamkarController extends Controller
             'laporan',
             'petugasDamkar',
             'petugasBpbd'
-        ])
-            ->where('id', $id)
-            ->where('petugas_damkar_id', auth()->id())
-            ->firstOrFail();
+        ])->findOrFail($id);
 
         return view('koordinasi-damkar.show', compact('koordinasi'));
     }
 
     /**
-     * Memberikan konfirmasi dan menentukan tim penanganan.
+     * Konfirmasi pertama dari salah satu petugas Damkar menjadi keputusan final.
      * PBI-018.
      */
     public function confirm(Request $request, $id)
     {
         if (!auth()->check() || auth()->user()->role !== 'damkar') {
             abort(403, 'Akses ditolak. Hanya petugas Damkar yang dapat memberikan konfirmasi.');
-        }
-
-        $koordinasi = KoordinasiDamkar::where('id', $id)
-            ->where('petugas_damkar_id', auth()->id())
-            ->firstOrFail();
-
-        // Permintaan hanya dapat dikonfirmasi satu kali.
-        if (!in_array($koordinasi->status, ['Menunggu Konfirmasi', 'Terkirim'])) {
-            return redirect()
-                ->route('koordinasi-damkar.index')
-                ->with('error', 'Permintaan ini sudah memiliki keputusan.');
         }
 
         $validated = $request->validate([
@@ -213,19 +168,34 @@ class KoordinasiDamkarController extends Controller
             'catatan_konfirmasi.required_if' => 'Alasan penolakan wajib diisi jika permintaan ditolak.',
         ]);
 
-        DB::transaction(function () use ($koordinasi, $validated) {
+        $hasil = DB::transaction(function () use ($id, $validated) {
+            // Mengunci baris agar dua akun Damkar tidak dapat mengonfirmasi bersamaan.
+            $koordinasi = KoordinasiDamkar::whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (!in_array($koordinasi->status, ['Menunggu Konfirmasi', 'Terkirim'])) {
+                return false;
+            }
+
             $koordinasi->update([
                 'status' => $validated['status'],
-
+                'petugas_damkar_id' => auth()->id(),
                 'tim_ditugaskan' => $validated['status'] === 'Diterima'
                     ? $validated['tim_ditugaskan']
                     : null,
-
                 'waktu_konfirmasi' => now(),
-
                 'catatan_konfirmasi' => $validated['catatan_konfirmasi'] ?? null,
             ]);
+
+            return true;
         });
+
+        if (!$hasil) {
+            return redirect()
+                ->route('koordinasi-damkar.index')
+                ->with('error', 'Permintaan ini sudah dikonfirmasi oleh petugas Damkar lain.');
+        }
 
         return redirect()
             ->route('koordinasi-damkar.index')

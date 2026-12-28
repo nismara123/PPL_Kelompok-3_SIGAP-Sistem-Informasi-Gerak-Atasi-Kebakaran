@@ -33,25 +33,16 @@ class KoordinasiDamkar extends Model
 
     public function laporan(): BelongsTo
     {
-        return $this->belongsTo(
-            LaporanKarhutla::class,
-            'laporan_karhutla_id'
-        );
+        return $this->belongsTo(LaporanKarhutla::class, 'laporan_karhutla_id');
     }
 
     public function petugasDamkar(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'petugas_damkar_id'
-        );
+        return $this->belongsTo(User::class, 'petugas_damkar_id');
     }
 
     public function petugasBpbd(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'bpbd_user_id'
-        );
+        return $this->belongsTo(User::class, 'bpbd_user_id');
     }
 }
