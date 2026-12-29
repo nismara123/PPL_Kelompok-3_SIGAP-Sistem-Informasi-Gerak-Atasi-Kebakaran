@@ -642,6 +642,36 @@
 
     </section>
 
+
+
+    {{-- FSI-12: RINGKASAN REKAPITULASI KARHUTLA --}}
+    <section id="fsi12-summary" class="space-y-4">
+        <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Ringkasan Kejadian Karhutla</h2>
+            <p class="text-xs text-slate-500 mt-1">Rekapitulasi kejadian sebagai bahan pemantauan dan evaluasi.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0"><i class="bi bi-fire text-2xl"></i></div>
+                <div><div class="text-xs font-bold text-slate-400 uppercase">Total Kejadian</div><div class="text-2xl font-extrabold text-slate-900 mt-1">{{ number_format($totalKejadian) }}</div><div class="text-xs text-slate-500 mt-1">Seluruh laporan tercatat</div></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="bi bi-rulers text-2xl"></i></div>
+                <div><div class="text-xs font-bold text-slate-400 uppercase">Total Luas Terdampak</div><div class="text-2xl font-extrabold text-slate-900 mt-1">{{ number_format($totalLuasTerdampak, 2, ',', '.') }} <span class="text-sm">Ha</span></div><div class="text-xs text-slate-500 mt-1">Akumulasi luas laporan</div></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="bi bi-stopwatch text-2xl"></i></div>
+                <div><div class="text-xs font-bold text-slate-400 uppercase">Rata-rata Waktu Penanganan</div><div class="text-2xl font-extrabold text-slate-900 mt-1">@if($rataRataWaktuPenanganan !== null){{ number_format($rataRataWaktuPenanganan, 2, ',', '.') }} <span class="text-sm">Jam</span>@else<span class="text-base text-slate-400">Belum tersedia</span>@endif</div><div class="text-xs text-slate-500 mt-1">Berdasarkan penanganan selesai</div></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="mb-5"><h3 class="text-base font-bold text-slate-900">Grafik Statistik Kejadian Karhutla</h3><p class="text-xs text-slate-500 mt-1">Jumlah kejadian berdasarkan bulan selama 12 bulan terakhir.</p></div>
+            <div class="relative w-full" style="height: 300px;"><canvas id="fsi12MonthlyChart"></canvas></div>
+        </div>
+    </section>
+
     {{-- TABEL DAN AKSI CEPAT --}}
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
@@ -1175,6 +1205,26 @@
             closeDetailModal();
         }
     });
+</script>
+
+
+
+{{-- FSI-12: GRAFIK STATISTIK --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('fsi12MonthlyChart');
+    if (!canvas) return;
+    const dataBulanan = @json($statistikBulanan);
+    const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const labels = dataBulanan.map(item => namaBulan[Number(item.bulan) - 1] + ' ' + item.tahun);
+    const values = dataBulanan.map(item => Number(item.jumlah));
+    new Chart(canvas, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Jumlah Kejadian', data: values, backgroundColor: 'rgba(224, 60, 34, 0.75)', borderColor: '#e03c22', borderWidth: 1, borderRadius: 6, maxBarThickness: 45 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => context.parsed.y + ' kejadian' } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Jumlah Kejadian' } }, x: { title: { display: true, text: 'Bulan' } } } }
+    });
+});
 </script>
 
 @endsection

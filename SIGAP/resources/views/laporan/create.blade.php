@@ -248,13 +248,44 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 >
 
 <label for="kecamatan">Kecamatan</label>
-<input
-    type="text"
+<select
     id="kecamatan"
     name="kecamatan"
-    placeholder="Otomatis terdeteksi dari peta"
-    readonly
+    required
+    style="width:100%; padding:12px; margin-top:8px; border:1px solid #ddd; border-radius:7px; font-size:14px; font-family:Arial,sans-serif; background:white;"
 >
+    <option value="" disabled @selected(old('kecamatan') === null)>Pilih kecamatan</option>
+            <option value="Ajibarang" @selected(old('kecamatan') === 'Ajibarang')>Ajibarang</option>
+            <option value="Banyumas" @selected(old('kecamatan') === 'Banyumas')>Banyumas</option>
+            <option value="Baturraden" @selected(old('kecamatan') === 'Baturraden')>Baturraden</option>
+            <option value="Cilongok" @selected(old('kecamatan') === 'Cilongok')>Cilongok</option>
+            <option value="Gumelar" @selected(old('kecamatan') === 'Gumelar')>Gumelar</option>
+            <option value="Jatilawang" @selected(old('kecamatan') === 'Jatilawang')>Jatilawang</option>
+            <option value="Kalibagor" @selected(old('kecamatan') === 'Kalibagor')>Kalibagor</option>
+            <option value="Karanglewas" @selected(old('kecamatan') === 'Karanglewas')>Karanglewas</option>
+            <option value="Kebasen" @selected(old('kecamatan') === 'Kebasen')>Kebasen</option>
+            <option value="Kedungbanteng" @selected(old('kecamatan') === 'Kedungbanteng')>Kedungbanteng</option>
+            <option value="Kembaran" @selected(old('kecamatan') === 'Kembaran')>Kembaran</option>
+            <option value="Kemranjen" @selected(old('kecamatan') === 'Kemranjen')>Kemranjen</option>
+            <option value="Lumbir" @selected(old('kecamatan') === 'Lumbir')>Lumbir</option>
+            <option value="Patikraja" @selected(old('kecamatan') === 'Patikraja')>Patikraja</option>
+            <option value="Pekuncen" @selected(old('kecamatan') === 'Pekuncen')>Pekuncen</option>
+            <option value="Purwojati" @selected(old('kecamatan') === 'Purwojati')>Purwojati</option>
+            <option value="Purwokerto Barat" @selected(old('kecamatan') === 'Purwokerto Barat')>Purwokerto Barat</option>
+            <option value="Purwokerto Selatan" @selected(old('kecamatan') === 'Purwokerto Selatan')>Purwokerto Selatan</option>
+            <option value="Purwokerto Timur" @selected(old('kecamatan') === 'Purwokerto Timur')>Purwokerto Timur</option>
+            <option value="Purwokerto Utara" @selected(old('kecamatan') === 'Purwokerto Utara')>Purwokerto Utara</option>
+            <option value="Rawalo" @selected(old('kecamatan') === 'Rawalo')>Rawalo</option>
+            <option value="Sokaraja" @selected(old('kecamatan') === 'Sokaraja')>Sokaraja</option>
+            <option value="Somagede" @selected(old('kecamatan') === 'Somagede')>Somagede</option>
+            <option value="Sumbang" @selected(old('kecamatan') === 'Sumbang')>Sumbang</option>
+            <option value="Sumpiuh" @selected(old('kecamatan') === 'Sumpiuh')>Sumpiuh</option>
+            <option value="Tambak" @selected(old('kecamatan') === 'Tambak')>Tambak</option>
+            <option value="Wangon" @selected(old('kecamatan') === 'Wangon')>Wangon</option>
+</select>
+<p style="font-size:12px; color:#777; margin-top:6px;">
+    Pilih salah satu kecamatan di wilayah Kabupaten Banyumas.
+</p>
 
         <div style="margin-top:10px; font-size:13px; color:#666;">
             Latitude: <span id="lat-text">Belum dipilih</span>
@@ -447,10 +478,8 @@ const wilayah = deteksiWilayah(lat, lng);
 
 if (wilayah) {
     document.getElementById('desa_kelurahan').value = wilayah.desa;
-    document.getElementById('kecamatan').value = wilayah.kecamatan;
 } else {
     document.getElementById('desa_kelurahan').value = '';
-    document.getElementById('kecamatan').value = '';
 }
 
     document.getElementById('lat-text').textContent =
@@ -543,22 +572,12 @@ if (wilayah) {
    
 // Pilih titik lokasi langsung dari peta
 map.on('click', function(e) {
-
     const lat = e.latlng.lat;
     const lng = e.latlng.lng;
 
-    // Update marker, koordinat, dan alamat otomatis
+    // Update marker, koordinat, dan alamat otomatis.
+    // Kecamatan dipilih manual melalui dropdown.
     tampilkanLokasi(lat, lng);
-    map.on('click', function(e) {
-
-    tampilkanLokasi(
-        e.latlng.lat,
-        e.latlng.lng
-    );
-
-});
-
-
 });
 
 
